@@ -344,6 +344,11 @@ class ArgCollection:
             option = RawOption(arg.name, value=arg.value)
             return option.to_negative_number() or option
 
+        # A leftover suffix after flags is still part of an unknown option,
+        # not a positional value. Let the normal option error path handle it.
+        if partial_arg and not takes_attached_value:
+            return arg
+
         if takes_attached_value and partial_arg and arg.value is not None:
             # The `=` was already split off, but belongs to the attached value (`-Dkey=value`).
             partial_arg = f"{partial_arg}={arg.value}"

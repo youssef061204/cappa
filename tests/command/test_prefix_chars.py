@@ -79,6 +79,13 @@ def test_unknown_prefix_is_error(capsys: pytest.CaptureFixture[str]):
     assert "Unrecognized arguments: /z" in CapsysOutput.from_capsys(capsys).stderr
 
 
+def test_unknown_concatenated_suffix_is_error():
+    with pytest.raises(cappa.Exit) as exc:
+        parse(Windows, "/vunknown")
+
+    assert exc.value.code == 2
+
+
 def test_builtin_help_uses_prefix():
     with pytest.raises(cappa.HelpExit):
         parse(Windows, "/h")

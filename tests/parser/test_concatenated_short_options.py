@@ -1,6 +1,8 @@
 from dataclasses import dataclass
 from typing import Annotated
 
+import pytest
+
 import cappa
 from tests.utils import Backend, backends, parse
 
@@ -43,3 +45,18 @@ def test_distinguish_short_args_with_args_from_without(backend: Backend):
 
     args = parse(Args, "-fahello world", backend=backend)
     assert args == Args(arg="hello world", foo=True)
+
+
+@backends
+@pytest.mark.parametrize("token", ["-fx", "-fbx", "-fbunknown", "-fbx=value"])
+def test_unknown_suffix_is_not_a_positional_argument(backend: Backend, token: str):
+    @dataclass
+    class Args:
+        positional: str | None = None
+        foo: Annotated[bool, cappa.Arg(short="-f")] = False
+        bar: Annotated[bool, cappa.Arg(short="-b")] = False
+
+    with pytest.raises(cappa.Exit) as exc:
+        parse(Args, token, backend=backend)
+
+    assert exc.value.code == 2
